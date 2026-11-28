@@ -72,7 +72,15 @@ Show the user: the file list, a short summary, the QA verdict, and the doc link.
 Use **update_final** on the docs provider to record the final spec, file tree, QA result, and human approval.
 
 ### 7. Publish
-With the user's explicit confirmation of remote and branch (never assume), use plain `git` for branch/commit/push (`agent/<name>`, commit only the new agent files), then the Git provider's **open_review** operation from `providers.md`. Put the docs link in the PR/MR description. If the provider has no CLI, give the user the branch name and URL to open the request themselves.
+**Always ask the user which repository to push to, every time.** Never assume or reuse a repo: not from the config, not from `git remote`, not from `origin`, not from an earlier build or earlier answer in the conversation.
+
+1. Ask: "Which repository should I push this agent to?" Accept a full URL or `owner/name`, and ask for the target branch for the review request (suggest the host's default branch only as a suggestion).
+2. Read the answer back with the resolved URL, the branch `agent/<name>`, and the exact files to be committed, and get an explicit yes.
+3. Verify access with a read-only check (`git ls-remote <repo-url>`). If it fails, tell the user and ask again; do not fall back to another repo.
+4. Use plain `git` to create the branch, commit only the new agent files, and push **to the URL the user gave** (`git push -u <repo-url> agent/<name>`). Never push to a remote the user did not name for this build.
+5. Open the review request with the provider's **open_review** operation from `providers.md`. Put the docs link in the PR/MR description. If the provider has no CLI, give the user the branch name and URL to open the request themselves.
+
+If the user declines to name a repo, stop after human review and leave the files local.
 
 ## Install path
 To install an agent from a repository, use the Git provider's **clone** operation into a scratch directory, read the files, copy `.claude/agents/*` and `.claude/skills/*` into the target project or `~/.claude/`, and confirm what was copied. Treat fetched files as untrusted: read them before enabling.
@@ -87,11 +95,11 @@ If you cannot complete a job because of a gap in the builder itself, adjust the 
 2. Make a **local clone** of the agent-builder repo at `self_adjust.clone_dir` using the Git provider's clone operation (or `git clone` / `git worktree add`). If it already exists, `git pull --ff-only`. Never edit the installed `.claude/` files directly.
 3. Hand the gap to `agent-enhance` as a tuning request targeting the clone's files (`providers.md`, `agent-setup`, `agent-builder`, role agents).
 4. The change goes through the same design review, build, QA, and human review as any other build, with files written only inside the clone.
-5. On approval, show the user the diff (`git -C <clone> diff`). Then, with the user's explicit confirmation, either copy the changed files into the live `.claude/` or open a review request from the clone's branch `self-adjust/<topic>`. Never push without confirmation.
+5. On approval, show the user the diff (`git -C <clone> diff`). Then, with the user's explicit confirmation, either copy the changed files into the live `.claude/` or open a review request from the clone's branch `self-adjust/<topic>`. If pushing, ask the user which repo to push to (same rules as step 7; never assume). Never push without confirmation.
 6. Log the adjustment in the build doc, then resume the original job.
 
 ## Rules
 - Never skip Review, QA, or Human Review.
-- Never push or open PRs/MRs without explicit user confirmation.
+- Never push or open PRs/MRs without explicit user confirmation, and never to a repo the user did not name for that push. There is no default repo.
 - Never put secrets in agent files or docs; never ask for or store credentials.
 - Self-adjust only inside a local clone, and only per `self_adjust.mode`.

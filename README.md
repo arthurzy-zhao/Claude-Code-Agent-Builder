@@ -60,7 +60,7 @@ Request -> Design Agent -> Review --reject--> Design Agent
 4. **Build**: the Build Agent writes the agent files from the approved spec.
 5. **QA**: the QA Agent tests the build against the spec and returns APPROVE or REJECT with findings. A reject goes back to the Build Agent. After 3 rejected cycles it escalates to you.
 6. **Human review**: you approve or reject. A reject goes back to the Build Agent with your feedback.
-7. **Final documentation and publish**: the final spec, file tree and QA result are logged to the docs provider. With your confirmation, it commits to a branch `agent/<name>` and opens a pull/merge request.
+7. **Final documentation and publish**: the final spec, file tree and QA result are logged to the docs provider. It always asks which repository to push to (no default repo, never taken from config or `origin`), confirms the exact files, then commits to a branch `agent/<name>` and opens a pull/merge request.
 
 ## Set-up and providers
 
@@ -85,7 +85,7 @@ If the builder cannot do a job because of a gap in itself (for example a provide
 ## Safety rules
 
 - Review, QA and Human Review are never skipped.
-- Pushes and pull/merge requests always need your explicit confirmation.
+- Pushes and pull/merge requests always need your explicit confirmation, and the target repo is always asked for each time.
 - No secrets in agent files or docs; no credential handling.
 
 ## Documentation

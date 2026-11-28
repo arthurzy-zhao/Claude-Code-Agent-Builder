@@ -32,7 +32,7 @@ Ask the user (one question):
 - **Bitbucket** (API/`git` only)
 - **Other**: any host that speaks plain `git` (Gitea, Azure DevOps, self-hosted, ...). Ask for the host URL and how pull/merge requests are opened (CLI, web link, or none).
 
-Also ask for the default remote (e.g. `origin`) and the default target branch.
+Do **not** ask for or save a default repository, remote, or branch. The builder asks which repo to push to every time it publishes.
 
 ### 4. Check and install dependencies
 For each chosen provider, follow its checklist in `providers.md`:
@@ -40,11 +40,11 @@ For each chosen provider, follow its checklist in `providers.md`:
 - **CLI missing**: show the install command (for example `brew install gh`) and run it only after the user says yes.
 - **Not authenticated**: tell the user to run the login command themselves (for example `gh auth login`). Never ask for, type, or store passwords, tokens, or API keys.
 
-Then run a safe verification for each: a read-only call (list or search a doc; `git ls-remote`, `gh auth status` / `glab auth status`).
+Then run a safe verification for each: a read-only call (list or search a doc; `gh auth status` / `glab auth status`).
 
 ### 5. Choose the self-adjust mode
 Explain: if the agent builder cannot do a job (unsupported provider, a failing adapter, repeated QA failure caused by the builder itself), it can adjust itself, but only in a **local clone** and only after human approval. Ask for:
-- the path or URL of the agent-builder repository to clone (default: this repo),
+- the URL of the agent-builder repository to clone for self-adjust (ask; do not assume),
 - whether self-adjust is `ask` (default, asks before each change), or `off`.
 
 ### 6. Save config
@@ -53,7 +53,7 @@ Write `.claude/agent-builder.config.json` (no secrets, ever):
 ```json
 {
   "docs": { "provider": "superhuman | confluence | google-docs | file", "parent_url": "", "parent_uri": "" },
-  "git": { "provider": "github | gitlab | bitbucket | other", "host": "", "remote": "origin", "default_branch": "main", "review_cli": "gh | glab | none" },
+  "git": { "provider": "github | gitlab | bitbucket | other", "host": "", "review_cli": "gh | glab | none" },
   "self_adjust": { "mode": "ask | off", "repo": "", "clone_dir": ".claude/.self-adjust" }
 }
 ```

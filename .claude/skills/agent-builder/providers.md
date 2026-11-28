@@ -27,11 +27,13 @@ The workflow needs: **branch**, **commit**, **push**, **open_review** (pull/merg
 |---|---|---|---|---|
 | GitHub | `gh` | `gh repo clone <o>/<r>` | `gh pr create --title ... --body-file ...` | `gh auth status` |
 | GitLab | `glab` | `glab repo clone <o>/<r>` | `glab mr create --title ... --description ...` | `glab auth status` |
-| Bitbucket | none official; `git` + API via `curl` only if the user supplies auth themselves | `git clone <url>` | give the user the web URL to open the PR, or call the API if they configured it | `git ls-remote <remote>` |
-| Other | plain `git` | `git clone <url>` | print the branch name and the host's compare/new-request URL if known; otherwise say so | `git ls-remote <remote>` |
+| Bitbucket | none official; `git` + API via `curl` only if the user supplies auth themselves | `git clone <url>` | give the user the web URL to open the PR, or call the API if they configured it | `git ls-remote <repo-url>` |
+| Other | plain `git` | `git clone <url>` | print the branch name and the host's compare/new-request URL if known; otherwise say so | `git ls-remote <repo-url>` |
 
 Plain `git` handles branch, commit and push for every provider:
-`git switch -c agent/<name>`, `git add <only the agent files>`, `git commit`, `git push -u <remote> agent/<name>`.
+`git switch -c agent/<name>`, `git add <only the agent files>`, `git commit`, `git push -u <repo-url> agent/<name>`.
+
+`<repo-url>` is **always the repository the user names at publish time** (see `agent-builder` step 7). Never take it from config, `git remote`, or a previous build.
 
 ## Adding a provider
 
